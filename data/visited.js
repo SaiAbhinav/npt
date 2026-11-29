@@ -13,5 +13,7 @@ window.NPT_VISITED = [
   "acadia",
   "shenandoah",
   "rocky-mountain",
-  "great-sand-dunes"
+  "great-sand-dunes",
+  "carlsbad-caverns",
+  "guadalupe-mountains"
 ];
