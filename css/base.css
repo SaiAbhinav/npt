@@ -24,9 +24,9 @@ button { cursor: pointer; }
 
 .page {
   width: 100%;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 72px) 64px;
+  min-width: 0;
+  max-width: 1560px;
+  padding: 0 clamp(16px, 3vw, 44px) 24px;
 }
 
 .visually-hidden {

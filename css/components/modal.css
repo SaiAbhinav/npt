@@ -1,13 +1,15 @@
 /* ==========================================================================
-   Park dialog — native <dialog> with photo, facts and Previous / Next.
+   Park dialog — a native <dialog> where the park's photo fills the whole
+   card. Name, year and states sit over a dark fade with the boundary map in a
+   round window; links and Previous / Next run along the bottom.
    ========================================================================== */
 .park-dialog {
-  width: min(920px, calc(100% - 32px));
+  width: min(560px, calc(100% - 32px));
   max-width: none;
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: 24px;
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-lg);
@@ -16,7 +18,7 @@
 }
 .park-dialog[open] { animation: dialog-in .4s var(--ease); }
 .park-dialog::backdrop {
-  background: rgb(10 18 14 / .6);
+  background: rgb(8 9 11 / .6);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -24,226 +26,183 @@
 
 .park-card {
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr;
-}
-@media (min-width: 760px) {
-  .park-card { grid-template-columns: 1.08fr 1fr; }
-}
-
-/* ---------- Media ---------- */
-.park-card__media {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: min(620px, calc(100dvh - 32px));
   background: var(--tile-bg);
 }
-@media (min-width: 760px) {
-  .park-card__media { aspect-ratio: auto; min-height: 480px; }
-}
+
+/* ---------- The photo and its fade ---------- */
 .park-card__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: filter .35s ease;
 }
+.park-card:not(.is-visited) .park-card__img { filter: saturate(.75); }
 /* While the large photo loads, the small one shows slightly softened */
 .park-card__img.is-loading { filter: blur(6px); }
-.park-card__caption {
+.park-card__shade {
   position: absolute;
-  left: 16px; bottom: 16px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgb(10 18 14 / .55);
-  backdrop-filter: blur(4px);
-  color: #fff;
-  font-size: .72rem;
-  font-weight: 600;
-  letter-spacing: .04em;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(0 0 0 / .4), transparent 22%, transparent 36%, rgb(11 12 14 / .82) 60%, rgb(11 12 14 / .97) 84%);
 }
+
+/* ---------- Top: visited status and close ---------- */
+.park-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+.park-card__status {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / .55);
+  backdrop-filter: blur(6px);
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #d0d0d6;
+}
+.park-card.is-visited .park-card__status { background: var(--visited); color: var(--on-visited); }
+.park-card.is-visited .park-card__status-no,
+.park-card:not(.is-visited) .park-card__status-yes { display: none; }
 
 .park-card__close {
-  position: absolute;
-  top: 14px; right: 14px;
-  z-index: 3;
-  display: grid; place-items: center;
-  width: 42px; height: 42px;
-  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / .16);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: rgb(0 0 0 / .55);
   backdrop-filter: blur(6px);
+  color: #fff;
   transition: transform .2s var(--ease), background-color .2s;
 }
-.park-card__close:hover { transform: rotate(90deg); }
+.park-card__close:hover { transform: rotate(90deg); background: rgb(0 0 0 / .75); }
 .park-card__close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
-/* ---------- Body ---------- */
-.park-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 30px 28px 20px;
+/* ---------- Name, facts and the round map ---------- */
+.park-card__content {
+  align-self: end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+  padding: 0 24px 18px;
+  color: #fff;
 }
-@media (min-width: 760px) {
-  .park-card__body { padding: 44px 34px 22px; }
-}
-
 .eyebrow {
-  font-size: .78rem;
+  font-size: .72rem;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--accent);
 }
 .park-card__title {
-  margin-top: 6px;
-  font: var(--display-weight) clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem)/1.1 var(--font-display);
+  margin-top: 4px;
+  font: var(--display-weight) clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem)/1.05 var(--font-display);
   letter-spacing: var(--display-tracking);
   text-wrap: balance;
+  text-shadow: 0 2px 14px rgb(0 0 0 / .45);
 }
 .park-card__kind {
   margin-top: 4px;
-  color: var(--ink-soft);
+  color: #c9c9cf;
   font-weight: 500;
 }
 
-/* Facts: two labelled values on one line, split by a hairline */
+/* Facts: the year and the states as pills */
 .facts {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-}
-.fact {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
-.fact + .fact {
-  margin-left: 18px;
-  padding-left: 18px;
-  border-left: 1px solid var(--line);
-}
-.fact dt {
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.fact dd {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 24px;     /* same height as a state pill, so both values line up */
+  gap: 8px;
+  margin-top: 14px;
 }
-.fact__value {
-  font: var(--display-weight) 1.05rem/1 var(--font-display);
-  letter-spacing: var(--display-tracking);
-  white-space: nowrap;
+.fact dt:not(.visually-hidden) { display: none; }
+.fact--year dd::before { content: "Est.\00a0"; }
+.fact--year dd {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .1);
+  backdrop-filter: blur(6px);
+  font: 500 .8rem/1 var(--font-mono);
 }
+.fact__value { font: inherit; }
 
 /* States as small pills */
-.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tags li,
 .tags .tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 9px 0 3px;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 4px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: rgb(255 255 255 / .1);
+  backdrop-filter: blur(6px);
   font-size: .82rem;
   font-weight: 600;
   white-space: nowrap;
 }
 .tags abbr {
   display: grid; place-items: center;
-  min-width: 22px; height: 18px;
-  padding: 0 4px;
+  min-width: 24px; height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: .6rem;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font: 500 .62rem/1 var(--font-mono);
   text-decoration: none;
 }
 
-@media (max-width: 400px) {
-  .facts { grid-template-columns: 1fr; row-gap: 12px; }
-  .fact + .fact { margin-left: 0; padding-left: 0; border-left: 0; }
-}
-
-/* ---------- Pager ---------- */
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.pager .btn:disabled { opacity: .35; cursor: default; background: none; }
-.pager__pos {
-  font-size: .82rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
-}
-
-@keyframes dialog-in {
-  from { opacity: 0; transform: translateY(18px) scale(.97); }
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-}
-
-/* ---------- Locator map (shared map styles are in map.css) ---------- */
-.locator {
-  display: grid;
-  gap: 10px;
-}
-
+/* The boundary map, in a round window. Drag, scroll or pinch to zoom; the
+   zoom buttons, scale and state name are left out at this size. */
+.locator { display: grid; }
 .park-map {
   position: relative;
-  aspect-ratio: 16 / 9;
-  max-width: 100%;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  width: 140px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / .14), 0 12px 30px rgb(0 0 0 / .6);
 }
 .park-map[hidden] { display: none; }
+.park-map .map-controls,
+.park-map .map-scale,
+.park-map__region,
+.park-map .map-pin__label { display: none; }
 .park-map__detail { transition: opacity .3s ease; }
 .park-map.is-gliding .park-map__detail { opacity: 0; transition: none; }
 
-/* State name, top left, clear of the zoom buttons */
-.park-map__region {
-  position: absolute;
-  top: 9px; left: 11px;
-  max-width: calc(100% - 56px);
-  font: 500 .66rem/1.2 var(--font-mono);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  text-shadow: 0 1px 2px var(--bg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-
-.locator__meta {
+/* ---------- Bottom: coordinates, links and paging ---------- */
+.park-card__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 16px;
+  padding: 12px 24px;
+  border-top: 1px solid rgb(255 255 255 / .1);
+  background: rgb(11 12 14 / .97);
 }
-.locator__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
+.locator__links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .locator__coords {
-  font: 500 .78rem/1.2 var(--font-mono);
+  font: 500 .76rem/1.2 var(--font-mono);
   letter-spacing: .04em;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -264,7 +223,36 @@
 }
 .locator__link:hover { color: var(--accent); text-decoration-color: currentColor; }
 .locator__link svg {
-  width: 15px; height: 15px;
+  width: 14px; height: 14px;
   fill: none; stroke: currentColor; stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 12px;
+  background: rgb(11 12 14 / .97);
+}
+.pager .btn:disabled { opacity: .35; cursor: default; background: none; }
+.pager__pos {
+  font: 500 .76rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 480px) {
+  .park-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
+  .park-card { min-height: min(560px, calc(100dvh - 20px)); }
+  .park-card__content { gap: 12px; padding: 0 18px 14px; }
+  .park-map { width: 100px; }
+  .park-card__meta { padding: 10px 18px; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
 }

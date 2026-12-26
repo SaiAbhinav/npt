@@ -1,16 +1,14 @@
 /* ==========================================================================
    Toolbar — one pill holding the search field and the All / Visited switch.
    ========================================================================== */
-.toolbar {
-  margin-top: clamp(28px, 3.5vw, 44px);
-}
+.toolbar { min-width: 0; }
 
 .searchbar {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 64px;
-  padding: 6px 6px 6px 28px;
+  min-height: 52px;
+  padding: 4px 4px 4px 22px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
@@ -24,11 +22,11 @@
 .searchbar__input {
   flex: 1;
   min-width: 0;
-  height: 48px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
-  font-size: clamp(1rem, .96rem + .25vw, 1.15rem);
+  font-size: 1rem;
   color: var(--ink);
   -webkit-appearance: none;
   appearance: none;
@@ -66,9 +64,9 @@
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented span {
   display: block;
-  padding: 11px 22px;
+  padding: 8px 18px;
   border-radius: 999px;
-  font-size: 1rem;
+  font-size: .92rem;
   font-weight: 500;
   color: var(--ink-soft);
   cursor: pointer;
@@ -85,16 +83,15 @@
 
 .results {
   min-height: 1.5em;
-  margin-top: 14px;
-  padding-left: 28px;
+  margin-top: 18px;
+  padding-left: 4px;
   font-size: .9rem;
   color: var(--ink-soft);
 }
 .results strong { color: var(--ink); }
 
 @media (max-width: 520px) {
-  .searchbar { min-height: 56px; padding-left: 20px; }
-  .searchbar__input { height: 42px; }
-  .segmented span { padding: 9px 14px; font-size: .92rem; }
-  .results { padding-left: 20px; }
+  .searchbar { min-height: 50px; padding-left: 18px; }
+  .searchbar__input { height: 40px; }
+  .segmented span { padding: 8px 13px; font-size: .88rem; }
 }

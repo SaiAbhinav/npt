@@ -3,87 +3,45 @@
 A static site for tracking visits to all 64 U.S. national parks. Open `index.html`
 directly in a browser. There is no server, build step or install.
 
-## Features
-- **Three views**, switched under the search bar:
-  - **Passport** (the default): every park as a passport entry with a round
-    photo, its state and year established. Visited parks get the red VISITED
-    stamp. Parks outside the current filter fade.
-  - **List**: one row per park with its photo, region, states, year and visited stamp.
-  - **Map**: every park on one map of the U.S., with Alaska, Hawaii and the
-    territories in insets. A **Tiles / Pins** switch in the map's corner picks how
-    parks show:
-    - **Tiles**: each park's photo tile on a hex grid, as close to the park's real
-      location as the grid allows. Tiles grow as you zoom in and show names once
-      there's room.
-    - **Pins**: each park's boundary and a pin at its real location, filled for
-      visited parks and an open ring for the rest.
+## Layout
+An icon rail on the left switches views; hover an icon to see its name. The
+arrow at the bottom of the rail (or the globe icon) expands it to show labels
+and every region with its progress, such as "Southwest 2/14". Click a region
+to show just its parks (it fills in the search); click it again to clear.
+The rail always starts collapsed; nothing is saved. On phones the rail becomes
+a tab bar along the bottom.
 
-    Searching zooms the map to the matching parks. Zoom with the + / − buttons,
-    the scroll wheel, a pinch or a double-click, and drag to move around.
+The top bar holds the title, the search with the All / Visited switch, and
+your progress ("6 of 64 visited") with a bar.
 
-  Search and the All / Visited switch apply to every view, and Previous / Next in
-  the dialog follows the order of the view you opened it from. The chosen view is
-  kept in the address (`#list`, `#map`), so a reload or a bookmark returns to it.
-- **Search** by park name, state (`Utah`, or a code like `UT`) or region
-  (`Southwest`). Press `/` to jump to the search field.
-- **All / Visited switch.** The page opens on **Visited**, so it shows your progress first.
-- **Park dialog** with the photo, region, year established and states. Previous /
-  Next (or the arrow keys) move through only the parks that match the current filter.
-- **Park map** in the dialog: the park's actual boundary over the state lines
-  around it, with a pin, the park's name, the state name and a distance scale in
-  miles. Below it are the coordinates and links to the park's **NPS.gov** page and
-  **Google Maps**. It zooms and pans like the Map view, and glides between parks as
-  you page through them. All map data is bundled with the site, so it works
-  offline and needs no map service.
-- **Progress** in the header: "X of 64 visited" and a progress bar.
-- **Visited parks come from a file you edit**, `data/visited.js`. The page has no
-  buttons for marking parks and saves nothing in the browser.
+## Views
+Search and the All / Visited switch apply to every view, and the chosen view
+is kept in the address (`#list`, `#map`), so a reload or bookmark returns to it.
 
-## Project structure
-```
-index.html
-css/
-  tokens.css            design tokens: colors, fonts, motion
-  base.css              reset, page layout, buttons
-  components/
-    header.css          title, visited count, progress bar
-    controls.css        search bar and All / Visited switch
-    views.css           view switch, List view, Map view (tiles and pins)
-    map.css             shared map pieces: shapes, pins, zoom buttons, scale
-    passport.css        the Passport view
-    stamp.css           the VISITED stamp
-    modal.css           park dialog
-data/
-  visited.js            the parks you've visited (edit this)
-js/
-  core/utils.js         text normalizing and formatting helpers
-  core/viewport.js      zoom and pan for the maps (buttons, wheel, drag, pinch, keys)
-  data/parks.js         the 64 parks, with coordinates
-  data/us-map.js        state outlines and park boundaries (generated, see below)
-  components/
-    passport.js         the Passport view
-    modal.js            park dialog, stamp, Previous / Next
-    park-map.js         the map in the dialog
-    park-list.js        the List view
-    atlas.js            the Map view, including the hex-tile layout
-    search.js           search matching and the All / Visited switch
-  app.js                wires everything together
-tools/                  build scripts for the map (need Node; the site doesn't)
-  fetch-boundaries.cjs  downloads park boundaries into tools/cache/
-  build-map.cjs         regenerates js/data/us-map.js
-  park-list.cjs         reads the park list from js/data/parks.js
-images/
-  parks/                park photos (see below)
-  placeholder.svg       fallback when a photo is missing
-  favicon.svg
-```
+- **Passport** (default): every park as a full-bleed photo tile with its name,
+  states and year established. Visited parks get a green "✓ Visited" tag and a
+  green edge; the others are dimmed until you hover them.
+- **List**: one panorama row per park: a wide photo strip that fades into the
+  page, with the region and states, the name, the year established and a
+  "✓ Visited" or "Not yet" pill.
+- **Map**: every park on one map of the U.S., with Alaska, Hawaii and the
+  territories in insets. A **Photos / Pins** switch shows parks as round photos at
+  their real location (nudged apart where parks crowd together, with a thin
+  line back to the true spot; visited parks are larger with a green ring), or as
+  pins with each park's boundary.
+  Zoom with + / −, the scroll wheel, a pinch or a double-click; drag to move.
 
-The scripts are classic `defer` scripts that share one `window.NPT` namespace.
-Browsers block ES modules (`type="module"`) on `file://` URLs, so this keeps the
-code split into modules while still opening without a server.
+## Park dialog
+Click any park in any view to open it. The park's photo fills the whole popup,
+with a "✓ Visited" or "Not yet visited" tag, the region, name, year established
+and state pills over a dark fade, and the park's boundary in a round map window
+(drag, scroll or pinch to zoom). Below are its coordinates and links to NPS.gov
+and Google Maps. Previous / Next (or the arrow keys) move through the
+parks that match the current filter, in the order of the view you opened it from.
 
 ## Marking parks as visited
-Open `data/visited.js`, add parks to the list, save, and reload the page:
+Visited parks come from `data/visited.js`; the page saves nothing in the
+browser. Add parks to the list, save, and reload:
 
 ```js
 window.NPT_VISITED = [
@@ -93,17 +51,13 @@ window.NPT_VISITED = [
 ];
 ```
 
-- Each entry can be a park id from the table below or the park's name. Case,
-  accents and punctuation don't matter, so `"Hawaii Volcanoes"` works.
-- Put each entry in double quotes, with a comma between entries.
-- To unmark a park, delete its line.
+Entries can be a park id from the table below or the park's name; case, accents
+and punctuation don't matter. Put each in double quotes with a comma between
+them. To unmark a park, delete its line. A misspelled park is skipped with a
+warning in the browser console; a broken file is reported under the search bar.
 
-If an entry doesn't match a park, the page ignores it and logs a warning in the
-browser console. If the file has a typo that breaks it (a missing comma or quote),
-the page still loads, shows no parks as visited, and says so under the search bar.
-
-The file is `.js` rather than `.json` because browsers refuse to load `.json` files
-into a page opened straight from disk. The list inside it uses JSON syntax.
+The file is `.js` rather than `.json` because browsers refuse to load `.json`
+files into a page opened straight from disk. The list inside uses JSON syntax.
 
 <details>
 <summary>All 64 park ids</summary>
@@ -177,69 +131,71 @@ into a page opened straight from disk. The list inside it uses JSON syntax.
 
 </details>
 
-## Design
-- Dark theme with a sunset-orange accent; all values live in `css/tokens.css`.
-- Fonts (Google Fonts): **Unbounded** for headings and the stamp, **Manrope** for
-  body text, **DM Mono** for the small stats line. Without internet the page falls
-  back to system fonts.
-- To try another font pairing, change the `--font-*` tokens in `css/tokens.css`
-  and the Google Fonts link in `index.html`.
-
-## Photos
-Each park has two photos in `images/parks/`, named by park id:
-- `<id>.jpg` is the large photo shown in the dialog (up to 1600px).
-- `<id>-sm.jpg` is the small photo used on the tile (420px on the short side).
-
-Park ids are the slugged park names, for example `grand-teton`,
-`wrangell-st-elias` and `hawaii-volcanoes`. To replace a photo, overwrite both
-files. If a file is missing, that tile and dialog fall back to
-`images/placeholder.svg`.
-
-The originals were resized and recompressed for the web (338MB down to 23MB).
-Keep new photos around these sizes so the page stays fast.
-
-## Editing park data
-Parks are listed in `js/data/parks.js` as
-`[name, year established, states, region, [latitude, longitude]]`.
-Counts on the page (parks, states, territories) are calculated from this list.
-A park whose only location is a territory is shown in the territories row.
-
-Each park also has an NPS unit code in `NPS_CODES` in the same file. It's used
-for the nps.gov link and to find the park's boundary file.
-
-### Updating the map
-`js/data/us-map.js` is generated from the park list. After changing a park's
-coordinates, states or code, rebuild it:
-
-```sh
-cd tools
-npm install
-npm run fetch-boundaries   # first time only; saves to tools/cache/
-npm run build-map
+## Project structure
+```
+index.html
+data/
+  visited.js            the parks you've visited (edit this)
+css/
+  tokens.css            colours, fonts, motion
+  base.css              reset, page layout, buttons
+  components/
+    header.css          top bar: title, visited count, progress bar
+    rail.css            the icon rail (expanded, collapsed and phone tab bar)
+    controls.css        search bar and All / Visited switch
+    passport.css        the Passport view
+    views.css           List view, Map view (photos and pins)
+    map.css             shared map pieces: shapes, pins, zoom buttons, scale
+    modal.css           park dialog
+js/
+  core/utils.js         text and formatting helpers
+  core/viewport.js      zoom and pan for the maps
+  data/parks.js         the 64 parks, with coordinates and NPS codes
+  data/us-map.js        state outlines and park boundaries (generated)
+  components/
+    passport.js         the Passport view
+    park-list.js        the List view
+    atlas.js            the Map view, including the photo-pin layout
+    park-map.js         the map in the park dialog
+    modal.js            park dialog, Previous / Next
+    search.js           search matching and the All / Visited switch
+    rail.js             the icon rail: expand / collapse and the region list
+  app.js                wires everything together
+images/
+  parks/                <id>.jpg for the dialog, <id>-sm.jpg for tiles and photo pins
+  placeholder.svg       fallback when a photo is missing
+  favicon.svg
 ```
 
-The build stops with an error if a park can't be placed. Each map is framed on
-the park's boundary, and the pin sits at the park's coordinates. If those fall
-outside the boundary, as with parks split into separate sections, the pin
-moves onto the park and the build prints a note.
+Scripts are classic `defer` scripts sharing one `window.NPT` namespace, because
+browsers block ES modules on `file://` URLs.
 
-Sources:
-- Park boundaries: National Park Service, from
-  [nationalparkservice/data](https://github.com/nationalparkservice/data). Most
-  were last edited in 2010–2013, so recent boundary changes may be missing.
-- State outlines: [us-atlas](https://github.com/topojson/us-atlas), built from
-  U.S. Census Bureau cartographic boundary files.
+## Artwork
+Every park has a painted landscape. Each one is `images/parks/<id>.jpg`
+(1344 × 756, for the popup) plus `<id>-sm.jpg` (420px on the short side, for
+passport tiles, list rows and map photos). Passport tiles and map photos crop a
+square from the center, so keep the subject near the middle.
+To replace one, overwrite both files. A missing photo falls back to
+`images/placeholder.svg`.
 
-Establishment years are the year each site first became a national park. Chiricahua, the newest, became one on October 20, 2026 (it was a national monument from 1924). A few
-have nuances worth knowing if you need precision: Acadia (1919, as Lafayette NP),
-Everglades and Guadalupe Mountains (year authorized), and Haleakalā (1916 as part
-of Hawaii NP; separate park in 1961).
+## Map data
+`js/data/us-map.js` is generated. State outlines come from
+[us-atlas](https://github.com/topojson/us-atlas) (U.S. Census Bureau boundaries);
+park boundaries from the National Park Service via
+[nationalparkservice/data](https://github.com/nationalparkservice/data), most
+last edited in 2010–2013. The build scripts that regenerate it live in the
+`tools/` folder of the earlier v2 download; they are only needed if you change a
+park's coordinates or add a park.
+
+## Data notes
+Establishment years are the year each site became a national park. Chiricahua,
+the newest, was redesignated on October 20, 2026 (a national monument since 1924).
+A few others have nuances: Acadia (1919, as Lafayette NP), Everglades and
+Guadalupe Mountains (year authorized), Haleakalā (1916 as part of Hawaii NP;
+separate park in 1961).
 
 ## Versions
-- **v1** (git tag `v1`): placeholder images, dark theme, Unbounded + Manrope.
-- **v2** (git tag `v2`): real park photos; visited parks read from
-  `data/visited.js` instead of being saved in the browser; a zoomable map of each
-  park's boundary in the dialog, with NPS.gov and Google Maps links; compact
-  dialog facts.
-- **Current:** Chiricahua added as the 64th park; the honeycomb is replaced by the
-  Passport view; the Map view gains hex photo tiles alongside pins.
+- **v1**: honeycomb layout with placeholder images.
+- **v2**: real photos, visited parks from `data/visited.js`, zoomable park maps.
+- **Current**: Chiricahua as the 64th park; Passport (photo tiles), List
+  (panorama rows) and Map (photo pins and boundary pins) views.

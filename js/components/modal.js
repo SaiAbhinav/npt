@@ -1,6 +1,6 @@
 /**
- * Park dialog — fills the native <dialog> with one park's details,
- * shows the visited stamp and handles previous/next browsing.
+ * Park dialog — fills the native <dialog> with one park's details over its
+ * full-bleed photo, shows whether it's visited and handles previous/next browsing.
  * Visited status is read-only here; it comes from data/visited.js.
  *
  * Prev / Next cycle through the list passed to open() — the parks matching the

@@ -11,7 +11,7 @@
   --display-weight: 700;          /* Unbounded is wide and heavy; 700 is plenty */
   --display-tracking: -0.03em;
 
-  /* Palette — near-black graphite with a warm sunset accent */
+  /* Palette — near-black graphite with a forest green accent */
   --bg: #0f1012;
   --surface: #18191c;
   --surface-2: #232428;
@@ -21,17 +21,17 @@
   --line: #2a2b30;
   --primary: #f2f2f3;      /* main buttons: light on dark */
   --on-primary: #111214;
-  --accent: #e8875a;       /* sunset orange */
-  --accent-2: #f2c14e;     /* golden yellow */
+  --accent: #5cc98b;       /* forest green */
+  --accent-2: #b9e57c;     /* fresh leaf green */
   --tile-bg: #1d2a23;
-  --focus: #f2c14e;
+  --focus: #b9e57c;
   --tile-hover-border: #8d8e96; /* subtle gray edge on hovered tiles */
-  --map-park: rgb(232 135 90 / .32);  /* park area on the locator map */
-  --map-park-edge: #e8875a;
+  --map-park: rgb(92 201 139 / .32);  /* park area on the locator map */
+  --map-park-edge: #5cc98b;
 
-  /* Stamp ink reads like real ink on paper */
-  --stamp: #c4352c;
-  --stamp-paper: rgb(255 247 232 / 0.92);
+  /* Visited parks: tags, edges and rings, in the same green as the accent */
+  --visited: var(--accent);
+  --on-visited: #08160e;   /* text on a visited tag */
 
   /* Shape & depth */
   --radius: 14px;

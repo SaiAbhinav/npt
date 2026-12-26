@@ -1,13 +1,11 @@
 /**
- * Passport — the Passport view: every park as an entry in a park passport,
- * with a round photo, its name, state and year established. Visited parks get
- * the red stamp. Parks outside the current filter fade. Clicking an entry
+ * Passport — the Passport view: every park as a full-bleed photo tile with
+ * its name and states over a soft shade and the year it was established in a
+ * pill. Visited parks get a red "✓ Visited" tag and a red edge. Parks outside the current filter fade. Clicking an entry
  * opens the park dialog.
  */
 (function (NPT) {
   'use strict';
-
-  const NEW_SINCE = new Date().getFullYear() - 1; // parks established last year or this year get a "New" tag
 
   function create(gridEl, parks, { onSelect }) {
     const entries = new Map(); // id → { li, button }
@@ -26,18 +24,17 @@
       button.setAttribute('aria-label',
         `${park.name} National Park, ${NPT.utils.formatList(park.states)}, established ${park.established}${park.visited ? ', visited' : ''}`);
 
-      const isNew = park.established >= NEW_SINCE;
       button.innerHTML =
         '<span class="pp__photo" aria-hidden="true"></span>' +
-        '<span class="pp__name" aria-hidden="true"></span>' +
-        '<span class="pp__meta" aria-hidden="true"></span>' +
-        (isNew ? `<span class="pp__new" aria-hidden="true">New in ${park.established}</span>` : '') +
-        '<span class="stamp stamp--passport" aria-hidden="true"><span class="stamp__label">Visited</span></span>';
+        '<span class="pp__shade" aria-hidden="true"></span>' +
+        (park.visited ? '<span class="pp__visited" aria-hidden="true">✓ Visited</span>' : '') +
+        `<span class="pp__year" aria-hidden="true">${park.established}</span>` +
+        '<span class="pp__text" aria-hidden="true"><span class="pp__name"></span><span class="pp__meta"></span></span>';
       button.querySelector('.pp__photo').style.backgroundImage =
         `url("${park.thumb}"), url("${NPT.data.placeholder}")`;
       button.querySelector('.pp__name').textContent = park.name;
       button.querySelector('.pp__meta').textContent =
-        `${park.codes.length ? park.codes.join(' · ') : park.states[0]} · Est. ${park.established}`;
+        `${park.codes.length ? park.codes.join(' · ') : park.states[0]} · National Park`;
 
       li.append(button);
       frag.append(li);

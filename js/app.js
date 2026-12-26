@@ -24,6 +24,7 @@
       visitedCount: $('#visited-count'),
       totalCount: $('#total-count'),
       bar: $('#visited-bar'),
+      pct: $('#visited-pct'),
       results: $('#results'),
       search: $('#park-search'),
       dialog: $('#park-dialog'),
@@ -66,6 +67,15 @@
 
     filters = search.getState();
 
+    // Regions in the rail, largest first; clicking one searches for it.
+    const regionNames = [...new Set(parks.map((p) => p.region))]
+      .sort((a, b) => parks.filter((p) => p.region === b).length - parks.filter((p) => p.region === a).length);
+    const rail = NPT.Rail.create($('#rail'), {
+      parks,
+      regions: regionNames,
+      onRegion: (name) => search.setQuery(name),
+    });
+
     /* Filtering */
     function applyFilters() {
       const query = filters.query.trim();
@@ -78,6 +88,7 @@
       list.applyFilter(matchIds);
       atlas.applyFilter(matchIds, query);
       els.results.innerHTML = describe(matched.length, query);
+      rail.setQuery(query);
     }
 
     /* Views: Passport / List / Map. The choice lives in the address
@@ -127,6 +138,7 @@
       els.bar.setAttribute('aria-valuenow', visited);
       els.bar.setAttribute('aria-valuetext', `${utils.plural(visited, 'park')} of ${total} visited`);
       els.bar.style.setProperty('--progress', `${(visited / total) * 100}%`);
+      els.pct.textContent = `${Math.round((visited / total) * 100)}%`;
     }
 
     /* "/" jumps to search */

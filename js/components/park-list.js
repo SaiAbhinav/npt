@@ -1,6 +1,7 @@
 /**
- * Park list — the List view: one row per park with its photo, name, region,
- * states, year established and visited stamp. Parks that don't match the
+ * Park list — the List view: one panorama row per park, a wide photo strip
+ * that fades into the page, with its region and states, name, year
+ * established and a "✓ Visited" / "Not yet" pill. Parks that don't match the
  * current filter are hidden. Clicking a row opens the park dialog.
  */
 (function (NPT) {
@@ -23,40 +24,18 @@
       button.setAttribute('aria-label',
         `${park.name} National Park, ${NPT.utils.formatList(park.states)}, established ${park.established}${park.visited ? ', visited' : ''}`);
 
-      const thumb = document.createElement('span');
-      thumb.className = 'park-row__thumb';
-      thumb.setAttribute('aria-hidden', 'true');
-      thumb.style.backgroundImage = `url("${park.thumb}"), url("${NPT.data.placeholder}")`;
+      const codes = park.codes.length ? park.codes.join(' · ') : park.states.join(' · ');
+      button.innerHTML =
+        '<span class="park-row__photo" aria-hidden="true"></span>' +
+        '<span class="park-row__fade" aria-hidden="true"></span>' +
+        '<span class="park-row__main" aria-hidden="true"><span class="park-row__region"></span><span class="park-row__name"></span></span>' +
+        `<span class="park-row__year" aria-hidden="true"><small>Est.</small>${park.established}</span>` +
+        `<span class="park-row__status" aria-hidden="true">${park.visited ? '✓ Visited' : 'Not yet'}</span>`;
+      button.querySelector('.park-row__photo').style.backgroundImage =
+        `url("${park.thumb}"), url("${NPT.data.placeholder}")`;
+      button.querySelector('.park-row__region').textContent = `${park.region} · ${codes}`;
+      button.querySelector('.park-row__name').textContent = park.name;
 
-      const main = document.createElement('span');
-      main.className = 'park-row__main';
-      main.innerHTML = '<span class="park-row__name"></span><span class="park-row__region"></span>';
-      main.firstChild.textContent = park.name;
-      main.lastChild.textContent = park.region;
-
-      const states = document.createElement('span');
-      states.className = 'park-row__states tags';
-      park.states.forEach((state, i) => {
-        const pill = document.createElement('span');
-        pill.className = 'tag';
-        if (park.codes[i]) {
-          const abbr = document.createElement('abbr');
-          abbr.textContent = park.codes[i];
-          pill.append(abbr);
-        }
-        pill.append(state);
-        states.append(pill);
-      });
-
-      const year = document.createElement('span');
-      year.className = 'park-row__year';
-      year.textContent = park.established;
-
-      const status = document.createElement('span');
-      status.className = 'park-row__status';
-      status.innerHTML = '<span class="stamp stamp--row"><span class="stamp__label">Visited</span></span>';
-
-      button.append(thumb, main, states, year, status);
       li.append(button);
       frag.append(li);
       rows.set(park.id, { li, button });
