@@ -17,5 +17,7 @@ window.NPT_VISITED = [
   "guadalupe-mountains",
   "carlsbad-caverns",
   "joshua-tree",
-  "channel-islands"
+  "channel-islands",
+  "indiana-dunes",
+  "gateway-arch"
 ];
