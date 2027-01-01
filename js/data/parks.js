@@ -1,5 +1,5 @@
 /**
- * The 64 U.S. national parks.
+ * The 65 U.S. national parks.
  * Each row: [name, year established as a national park, states/territories, region,
  *            [latitude, longitude] of the park's center, used to pin it on the map]
  *
@@ -18,7 +18,7 @@
 
   const STATE_CODES = {
     'Alaska': 'AK', 'American Samoa': 'AS', 'Arizona': 'AZ', 'Arkansas': 'AR',
-    'California': 'CA', 'Colorado': 'CO', 'Florida': 'FL', 'Hawaii': 'HI',
+    'California': 'CA', 'Colorado': 'CO', 'Florida': 'FL', 'Georgia': 'GA', 'Hawaii': 'HI',
     'Idaho': 'ID', 'Indiana': 'IN', 'Kentucky': 'KY', 'Maine': 'ME',
     'Michigan': 'MI', 'Minnesota': 'MN', 'Missouri': 'MO', 'Montana': 'MT',
     'Nevada': 'NV', 'New Mexico': 'NM', 'North Carolina': 'NC', 'North Dakota': 'ND',
@@ -75,6 +75,7 @@
     'mesa-verde': 'meve',
     'mount-rainier': 'mora',
     'new-river-gorge': 'neri',
+    'ocmulgee-mounds': 'ocmu',
     'north-cascades': 'noca',
     'olympic': 'olym',
     'petrified-forest': 'pefo',
@@ -150,6 +151,7 @@
     ['Mount Rainier', 1899, ['Washington'], 'Pacific West', [46.85, -121.75]],
     ['New River Gorge', 2020, ['West Virginia'], 'Southeast', [38.07, -81.08]],
     ['North Cascades', 1968, ['Washington'], 'Pacific West', [48.7, -121.2]],
+    ['Ocmulgee Mounds', 2026, ['Georgia'], 'Southeast', [32.84, -83.61]],
     ['Olympic', 1938, ['Washington'], 'Pacific West', [47.97, -123.5]],
     ['Petrified Forest', 1962, ['Arizona'], 'Southwest', [35.07, -109.78]],
     ['Pinnacles', 2013, ['California'], 'Pacific West', [36.48, -121.16]],
